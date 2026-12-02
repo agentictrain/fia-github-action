@@ -1,0 +1,306 @@
+name: factor-ia
+description: Runs fia event handle, which routes the workflow's event, in the image given by the image input.
+inputs:
+  image:
+    description: "The image fia event handle runs in. A derived image must keep the contract in doc/INSTALLATION.md."
+    required: false
+    default: docker.io/josemanuelnavarro/factor-ia:qa
+  # >>> fia options (generated: go test ./internal/config -run TestRendered -update)
+  harness:
+    description: "The agent CLI: claude or opencode. The default of every role's harness option. Default: claude."
+    required: false
+  model:
+    description: "The model of every agent the command runs, <provider>/<friendly> such as claude/haiku. Empty uses each role's default. Default: unset."
+    required: false
+  output:
+    description: "The output format: text or json. Default: text."
+    required: false
+  verbose:
+    description: "Print the agents' tool calls and thinking, and the commands fia runs, on stderr. Default: false."
+    required: false
+  forge:
+    description: "The forge: gitlab or github. Empty detects it from the environment; if none is found, fia runs without a forge connection. Default: unset."
+    required: false
+  github_project:
+    description: "The GitHub organization Project, https://github.com/orgs/<org>/projects/<number>, that the Factory adds each issue to and moves; no other Project is changed. Empty: every Project that already holds the issue is moved and none gets it added. Ignored on GitLab. Default: unset."
+    required: false
+  config:
+    description: "Another config file. The default is .fia.yaml at the repository root. Default: .fia.yaml."
+    required: false
+  max_plan_iterations:
+    description: "Planner and plan reviewer rounds. Default: 3."
+    required: false
+  stage_planning_enabled:
+    description: "The sizes the planner and plan reviewer run on: a comma-separated list of XS, S, M, L, XL, or never. An issue with no size:* label runs it unless never. Default: XS,S,M,L,XL."
+    required: false
+  planner_harness:
+    description: "The planner's harness: claude or opencode. Empty uses harness. Default: the value of harness."
+    required: false
+  planner_model:
+    description: "The planner's model, <provider>/<friendly> such as claude/sonnet (see the Providers section of doc/SETTINGS.md). A --model from a higher-precedence source wins. Default: claude/sonnet."
+    required: false
+  planner_model_by_size:
+    description: "The planner's model by the issue's size label: <SIZE>=<provider>/<friendly> entries, comma-separated, such as XS=anthropic/fast,XL=anthropic/reasoning. A size it names wins over planner_model; a --model from a higher-precedence source wins over both. Default: unset."
+    required: false
+  plan_reviewer_harness:
+    description: "The plan reviewer's harness: claude or opencode. Empty uses harness. Default: the value of harness."
+    required: false
+  plan_reviewer_model:
+    description: "The plan reviewer's model, <provider>/<friendly> such as claude/sonnet (see the Providers section of doc/SETTINGS.md). A --model from a higher-precedence source wins. Default: claude/opus."
+    required: false
+  plan_reviewer_model_by_size:
+    description: "The plan reviewer's model by the issue's size label: <SIZE>=<provider>/<friendly> entries, comma-separated, such as XS=anthropic/fast,XL=anthropic/reasoning. A size it names wins over plan_reviewer_model; a --model from a higher-precedence source wins over both. Default: unset."
+    required: false
+  planner_tools:
+    description: "The planner's allowed tools, comma-separated. The names are the harness's own and fia does not translate them. Unset, a role on opencode uses the opencode equivalents of the default. Default: Bash,Read,Write,Edit,Glob,Grep,WebFetch,WebSearch,Skill."
+    required: false
+  plan_reviewer_tools:
+    description: "The plan reviewer's allowed tools, comma-separated. The names are the harness's own and fia does not translate them. Unset, a role on opencode uses the opencode equivalents of the default. Default: Bash,Read,Write,Edit,Glob,Grep,Skill."
+    required: false
+  planner_tone:
+    description: "A communication style for the planner. It cannot change the plan format. Default: unset."
+    required: false
+  plan_reviewer_tone:
+    description: "A communication style for the plan reviewer. It cannot change the verdict rule. Default: unset."
+    required: false
+  max_turns_planner:
+    description: "The planner's max agent turns. Empty means no limit. Default: unset."
+    required: false
+  max_turns_plan_reviewer:
+    description: "The plan reviewer's max agent turns. Empty means no limit. Default: unset."
+    required: false
+  plan_reviewer_persona:
+    description: "The plan reviewer's voice: neutral or torquemada. Another value warns and uses neutral. Default: neutral."
+    required: false
+  plan_approval_required:
+    description: "When fia event handle stops after the plan for a human: always (every plan, under the factory:awaiting-input label), only_when_not_approved (a plan the reviewer did not approve, or no plan), only_when_open_questions (that, and an approved plan that lists open questions) or never (builds every plan that exists). Default: only_when_not_approved."
+    required: false
+  trigger_label:
+    description: "The issue label that starts the Factory. The subtask issues the coder splits off carry it, so each starts its own run. Default: factory:start."
+    required: false
+  max_iterations:
+    description: "Coder and reviewer iterations. Running out ends with MAX_ITERATIONS and exit 0. Default: 5."
+    required: false
+  coder_harness:
+    description: "The coder's harness: claude or opencode. Empty uses harness. Default: the value of harness."
+    required: false
+  coder_model:
+    description: "The coder's model, <provider>/<friendly> such as claude/sonnet (see the Providers section of doc/SETTINGS.md). A --model from a higher-precedence source wins. Default: claude/sonnet."
+    required: false
+  coder_model_by_size:
+    description: "The coder's model by the issue's size label: <SIZE>=<provider>/<friendly> entries, comma-separated, such as XS=anthropic/fast,XL=anthropic/reasoning. A size it names wins over coder_model; a --model from a higher-precedence source wins over both. Default: unset."
+    required: false
+  reviewer_harness:
+    description: "The reviewer's harness: claude or opencode. Empty uses harness. Default: the value of harness."
+    required: false
+  reviewer_model:
+    description: "The reviewer's model, <provider>/<friendly> such as claude/sonnet (see the Providers section of doc/SETTINGS.md). A --model from a higher-precedence source wins. Default: claude/sonnet."
+    required: false
+  reviewer_model_by_size:
+    description: "The reviewer's model by the issue's size label: <SIZE>=<provider>/<friendly> entries, comma-separated, such as XS=anthropic/fast,XL=anthropic/reasoning. A size it names wins over reviewer_model; a --model from a higher-precedence source wins over both. Default: unset."
+    required: false
+  security_gate_harness:
+    description: "The security gate's harness: claude or opencode. Empty uses harness. Default: the value of harness."
+    required: false
+  security_gate_model:
+    description: "The security gate's model, <provider>/<friendly> such as claude/sonnet (see the Providers section of doc/SETTINGS.md). A --model from a higher-precedence source wins. Default: claude/sonnet."
+    required: false
+  security_gate_model_by_size:
+    description: "The security gate's model by the issue's size label: <SIZE>=<provider>/<friendly> entries, comma-separated, such as XS=anthropic/fast,XL=anthropic/reasoning. A size it names wins over security_gate_model; a --model from a higher-precedence source wins over both. Default: unset."
+    required: false
+  coder_tools:
+    description: "The coder's allowed tools, comma-separated. The names are the harness's own and fia does not translate them. Unset, a role on opencode uses the opencode equivalents of the default. Default: Bash,Read,Write,Edit,Glob,Grep,Task,WebFetch,WebSearch,Skill."
+    required: false
+  reviewer_tools:
+    description: "The reviewer's allowed tools, comma-separated. The names are the harness's own and fia does not translate them. Unset, a role on opencode uses the opencode equivalents of the default. Default: Bash,Read,Write,Edit,Glob,Grep,WebFetch,WebSearch,Task,Skill."
+    required: false
+  security_gate_tools:
+    description: "The security gate's allowed tools, comma-separated. The names are the harness's own and fia does not translate them. Unset, a role on opencode uses the opencode equivalents of the default. Default: Bash,Read,Write,Edit,Glob,Grep,Skill."
+    required: false
+  coder_tone:
+    description: "A communication style for the coder. It cannot change the task. Default: unset."
+    required: false
+  reviewer_tone:
+    description: "A communication style for the reviewer. It cannot change the review criteria. Default: unset."
+    required: false
+  security_gate_tone:
+    description: "A communication style for the security gate. It cannot change the verdict criteria. Default: unset."
+    required: false
+  max_turns_coder:
+    description: "The coder's max agent turns. Empty means no limit. Default: unset."
+    required: false
+  max_turns_reviewer:
+    description: "The reviewer's max agent turns. Empty means no limit. Default: unset."
+    required: false
+  max_turns_security_gate:
+    description: "The security gate's max agent turns. Empty means no limit. Default: unset."
+    required: false
+  stage_code_review_enabled:
+    description: "The sizes the code reviewer runs on: a comma-separated list of XS, S, M, L, XL, or never. Where it does not run, the coder runs once and ships with no reviewer verdict. An issue with no size:* label runs it unless never. Default: XS,S,M,L,XL."
+    required: false
+  stage_security_gate_enabled:
+    description: "The sizes the security gate runs on after the reviewer's SHIP: a comma-separated list of XS, S, M, L, XL, or never. Where it does not run, the build ships on the reviewer's word. An issue with no size:* label runs it unless never. Default: XS,S,M,L,XL."
+    required: false
+  merge_strategy:
+    description: "mr (or pr) opens an MR or PR for human review; squash-merge merges a shipped branch into the default branch. Another value warns and uses mr. Default: mr."
+    required: false
+  agent_bash_timeout_minutes:
+    description: "The longest Bash command the coder, the reviewer and the gate may run, in minutes, from 1 to 240. Another value warns and uses 45. Default: 45."
+    required: false
+  commit_author_name:
+    description: "The author name of the Factory's commits, set in the checkout. Default: the name of the forge identity that posts: the GitHub App bot, or the token's user."
+    required: false
+  commit_author_email:
+    description: "The author email of the Factory's commits, set in the checkout. Default: the email of that identity: the App bot's id-based noreply address on GitHub, the token user's email on GitLab."
+    required: false
+  stage_babysit_enabled:
+    description: "The sizes the babysit step runs on after a shipped build: a comma-separated list of XS, S, M, L, XL, or never. Elsewhere it is removed from the event chains. An issue with no size:* label runs it unless never. Default: XS,S,M,L,XL."
+    required: false
+  stage_verifix_enabled:
+    description: "The sizes the verifix steps (plan, pr, issue) run on: a comma-separated list of XS, S, M, L, XL, or never. Elsewhere they are removed from the event chains. An issue with no size:* label runs them unless never. Default: XS,S,M,L,XL."
+    required: false
+  followup_projects:
+    description: "The other projects a follow-up may be filed in, comma-separated numeric ids or paths. The issue's own project is always allowed. Default: unset."
+    required: false
+  followup_max_items:
+    description: "The most follow-ups filed for one issue, from 1 to 50. Default: 10."
+    required: false
+  max_babysit_rounds:
+    description: "The most rounds babysit fixes a red CI: read the failing checks, run the code-fixer, push, wait. 1 or more. Default: 3."
+    required: false
+  babysit_timeout:
+    description: "How long babysit waits for the CI of one round to finish, a Go duration such as 30m. A timeout counts as a failed round. Default: 30m."
+    required: false
+  code_fixer_harness:
+    description: "The code-fixer's harness: claude or opencode. Empty uses harness. Default: the value of harness."
+    required: false
+  code_fixer_model:
+    description: "The code-fixer's model, <provider>/<friendly> such as claude/sonnet (see the Providers section of doc/SETTINGS.md). A --model from a higher-precedence source wins. Default: claude/sonnet."
+    required: false
+  code_fixer_model_by_size:
+    description: "The code-fixer's model by the issue's size label: <SIZE>=<provider>/<friendly> entries, comma-separated, such as XS=anthropic/fast,XL=anthropic/reasoning. A size it names wins over code_fixer_model; a --model from a higher-precedence source wins over both. Default: unset."
+    required: false
+  code_fixer_tools:
+    description: "The code-fixer's allowed tools, comma-separated. The names are the harness's own and fia does not translate them. Unset, a role on opencode uses the opencode equivalents of the default. Default: Bash,Read,Write,Edit,Glob,Grep,Task,WebFetch,WebSearch,Skill."
+    required: false
+  context_lake_path:
+    description: "The context lake's folder, relative to the root of the repository that holds it. Empty with context_lake_repo empty: no context lake. Default: unset."
+    required: false
+  context_lake_repo:
+    description: "The other repository that holds the context lake, an HTTPS URL or (with no forge) a local directory. fia clones it before an agent runs. Empty: the project's own repository. Default: unset."
+    required: false
+  context_lake_ref:
+    description: "The branch, tag or commit of context_lake_repo. Empty: its default branch. Default: unset."
+    required: false
+  image_check:
+    description: "Stop the run before any stage when the image's fia version is not main: on or off. Tests of branch builds set off. Default: on."
+    required: false
+  # <<< fia options
+runs:
+  using: composite
+  steps:
+    - name: Handle the event
+      shell: bash
+      env:
+        ACTION_IMAGE: ${{ inputs.image }}
+        # >>> fia options (generated: go test ./internal/config -run TestRendered -update)
+        FIA_HARNESS: ${{ inputs.harness }}
+        FIA_MODEL: ${{ inputs.model }}
+        FIA_OUTPUT: ${{ inputs.output }}
+        FIA_VERBOSE: ${{ inputs.verbose }}
+        FIA_FORGE: ${{ inputs.forge }}
+        FIA_GITHUB_PROJECT: ${{ inputs.github_project }}
+        FIA_CONFIG: ${{ inputs.config }}
+        FIA_MAX_PLAN_ITERATIONS: ${{ inputs.max_plan_iterations }}
+        FIA_STAGE_PLANNING_ENABLED: ${{ inputs.stage_planning_enabled }}
+        FIA_PLANNER_HARNESS: ${{ inputs.planner_harness }}
+        FIA_PLANNER_MODEL: ${{ inputs.planner_model }}
+        FIA_PLANNER_MODEL_BY_SIZE: ${{ inputs.planner_model_by_size }}
+        FIA_PLAN_REVIEWER_HARNESS: ${{ inputs.plan_reviewer_harness }}
+        FIA_PLAN_REVIEWER_MODEL: ${{ inputs.plan_reviewer_model }}
+        FIA_PLAN_REVIEWER_MODEL_BY_SIZE: ${{ inputs.plan_reviewer_model_by_size }}
+        FIA_PLANNER_TOOLS: ${{ inputs.planner_tools }}
+        FIA_PLAN_REVIEWER_TOOLS: ${{ inputs.plan_reviewer_tools }}
+        FIA_PLANNER_TONE: ${{ inputs.planner_tone }}
+        FIA_PLAN_REVIEWER_TONE: ${{ inputs.plan_reviewer_tone }}
+        FIA_MAX_TURNS_PLANNER: ${{ inputs.max_turns_planner }}
+        FIA_MAX_TURNS_PLAN_REVIEWER: ${{ inputs.max_turns_plan_reviewer }}
+        FIA_PLAN_REVIEWER_PERSONA: ${{ inputs.plan_reviewer_persona }}
+        FIA_PLAN_APPROVAL_REQUIRED: ${{ inputs.plan_approval_required }}
+        FIA_TRIGGER_LABEL: ${{ inputs.trigger_label }}
+        FIA_MAX_ITERATIONS: ${{ inputs.max_iterations }}
+        FIA_CODER_HARNESS: ${{ inputs.coder_harness }}
+        FIA_CODER_MODEL: ${{ inputs.coder_model }}
+        FIA_CODER_MODEL_BY_SIZE: ${{ inputs.coder_model_by_size }}
+        FIA_REVIEWER_HARNESS: ${{ inputs.reviewer_harness }}
+        FIA_REVIEWER_MODEL: ${{ inputs.reviewer_model }}
+        FIA_REVIEWER_MODEL_BY_SIZE: ${{ inputs.reviewer_model_by_size }}
+        FIA_SECURITY_GATE_HARNESS: ${{ inputs.security_gate_harness }}
+        FIA_SECURITY_GATE_MODEL: ${{ inputs.security_gate_model }}
+        FIA_SECURITY_GATE_MODEL_BY_SIZE: ${{ inputs.security_gate_model_by_size }}
+        FIA_CODER_TOOLS: ${{ inputs.coder_tools }}
+        FIA_REVIEWER_TOOLS: ${{ inputs.reviewer_tools }}
+        FIA_SECURITY_GATE_TOOLS: ${{ inputs.security_gate_tools }}
+        FIA_CODER_TONE: ${{ inputs.coder_tone }}
+        FIA_REVIEWER_TONE: ${{ inputs.reviewer_tone }}
+        FIA_SECURITY_GATE_TONE: ${{ inputs.security_gate_tone }}
+        FIA_MAX_TURNS_CODER: ${{ inputs.max_turns_coder }}
+        FIA_MAX_TURNS_REVIEWER: ${{ inputs.max_turns_reviewer }}
+        FIA_MAX_TURNS_SECURITY_GATE: ${{ inputs.max_turns_security_gate }}
+        FIA_STAGE_CODE_REVIEW_ENABLED: ${{ inputs.stage_code_review_enabled }}
+        FIA_STAGE_SECURITY_GATE_ENABLED: ${{ inputs.stage_security_gate_enabled }}
+        FIA_MERGE_STRATEGY: ${{ inputs.merge_strategy }}
+        FIA_AGENT_BASH_TIMEOUT_MINUTES: ${{ inputs.agent_bash_timeout_minutes }}
+        FIA_COMMIT_AUTHOR_NAME: ${{ inputs.commit_author_name }}
+        FIA_COMMIT_AUTHOR_EMAIL: ${{ inputs.commit_author_email }}
+        FIA_STAGE_BABYSIT_ENABLED: ${{ inputs.stage_babysit_enabled }}
+        FIA_STAGE_VERIFIX_ENABLED: ${{ inputs.stage_verifix_enabled }}
+        FIA_FOLLOWUP_PROJECTS: ${{ inputs.followup_projects }}
+        FIA_FOLLOWUP_MAX_ITEMS: ${{ inputs.followup_max_items }}
+        FIA_MAX_BABYSIT_ROUNDS: ${{ inputs.max_babysit_rounds }}
+        FIA_BABYSIT_TIMEOUT: ${{ inputs.babysit_timeout }}
+        FIA_CODE_FIXER_HARNESS: ${{ inputs.code_fixer_harness }}
+        FIA_CODE_FIXER_MODEL: ${{ inputs.code_fixer_model }}
+        FIA_CODE_FIXER_MODEL_BY_SIZE: ${{ inputs.code_fixer_model_by_size }}
+        FIA_CODE_FIXER_TOOLS: ${{ inputs.code_fixer_tools }}
+        FIA_CONTEXT_LAKE_PATH: ${{ inputs.context_lake_path }}
+        FIA_CONTEXT_LAKE_REPO: ${{ inputs.context_lake_repo }}
+        FIA_CONTEXT_LAKE_REF: ${{ inputs.context_lake_ref }}
+        FIA_IMAGE_CHECK: ${{ inputs.image_check }}
+        # <<< fia options
+      run: |
+        args=()
+        while IFS= read -r name; do
+          case "$name" in
+            GITHUB_WORKSPACE) ;;
+            FIA_*|GITHUB_*|RUNNER_*|CI) args+=(-e "$name") ;;
+          esac
+        done < <(compgen -e)
+        for name in GH_APP_ID GH_APP_PRIVATE_KEY GH_GIST_TOKEN GITLAB_TOKEN CLAUDE_CODE_OAUTH_TOKEN CLAUDE_CODE_OAUTH_TOKEN_FALLBACK; do
+          if [ -n "${!name:-}" ]; then args+=(-e "$name"); fi
+        done
+        args+=(-e GITHUB_WORKSPACE=/github/workspace)
+        args+=(-v "$GITHUB_WORKSPACE:/github/workspace" -w /github/workspace)
+        args+=(-v "$RUNNER_TEMP:$RUNNER_TEMP")
+        # The container runs fia as root and its agents as node (uid 1000), so what they write in the workspace is
+        # root's or node's. On a self-hosted runner the next job's checkout runs as the
+        # runner user and cannot delete it, so give it back on every exit.
+        # A cancelled step kills the docker CLI, not the container, so stop the
+        # container by name first and then give the workspace back.
+        container="fia-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-$$"
+        give_back() {
+          # The parent's owner as the container sees it is the runner user, rootless Docker included.
+          docker run --rm --entrypoint sh -v "$(dirname "$GITHUB_WORKSPACE"):/w" \
+            "$ACTION_IMAGE" -c 'chown -R "$(stat -c %u:%g /w)" /w' || true
+        }
+        finish() {
+          if docker rm -f "$container" >/dev/null 2>&1; then echo "fia: stopped the container $container"; fi
+          give_back
+        }
+        trap finish EXIT
+        trap 'exit 130' INT
+        trap 'exit 143' TERM
+        # In the background so the traps run at once: bash runs a trap only
+        # after a foreground child exits.
+        docker run --rm --name "$container" "${args[@]}" "$ACTION_IMAGE" event handle &
+        wait "$!"
