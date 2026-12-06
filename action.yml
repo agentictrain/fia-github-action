@@ -166,7 +166,7 @@ inputs:
     description: "The most follow-ups filed for one issue, from 1 to 50. Default: 10."
     required: false
   max_babysit_rounds:
-    description: "The most rounds babysit fixes a red CI: read the failing checks, run the code-fixer, push, wait. 1 or more. Default: 3."
+    description: "The most rounds babysit fixes a red CI: read the failing checks, run the code-fixer, wait for the other checks, push. 1 or more. Default: 3."
     required: false
   babysit_timeout:
     description: "How long babysit waits for the CI of one round to finish, a Go duration such as 30m. A timeout counts as a failed round. Default: 30m."
