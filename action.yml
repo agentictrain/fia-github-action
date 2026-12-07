@@ -147,6 +147,9 @@ inputs:
   agent_bash_timeout_minutes:
     description: "The longest Bash command the coder, the reviewer and the gate may run, in minutes, from 1 to 240. Another value warns and uses 45. Default: 45."
     required: false
+  setup:
+    description: "A shell script fia runs with sh -e from the repository root, once per job, before the first coder, reviewer or code-fixer call, to install the project's dependencies. Empty: the agents install them. Default: unset."
+    required: false
   commit_author_name:
     description: "The author name of the Factory's commits, set in the checkout. Default: the name of the forge identity that posts: the GitHub App bot, or the token's user."
     required: false
@@ -251,6 +254,7 @@ runs:
         FIA_STAGE_SECURITY_GATE_ENABLED: ${{ inputs.stage_security_gate_enabled }}
         FIA_MERGE_STRATEGY: ${{ inputs.merge_strategy }}
         FIA_AGENT_BASH_TIMEOUT_MINUTES: ${{ inputs.agent_bash_timeout_minutes }}
+        FIA_SETUP: ${{ inputs.setup }}
         FIA_COMMIT_AUTHOR_NAME: ${{ inputs.commit_author_name }}
         FIA_COMMIT_AUTHOR_EMAIL: ${{ inputs.commit_author_email }}
         FIA_STAGE_BABYSIT_ENABLED: ${{ inputs.stage_babysit_enabled }}
