@@ -114,7 +114,10 @@ runs:
             "$ACTION_IMAGE" -c 'chown -R "$(stat -c %u:%g /w)" /w' || true
         }
         finish() {
-          if docker rm -f "$container" >/dev/null 2>&1; then echo "fia: stopped the container $container"; fi
+          # Print first: docker answers once the container's disk is unmounted, which
+          # can outlast the time a cancelled step gets.
+          echo "fia: stopping the container $container"
+          docker rm -f "$container" >/dev/null 2>&1 || true
           give_back
         }
         trap finish EXIT
