@@ -60,6 +60,12 @@ inputs:
   image_check:
     description: "Stop the run before any stage when the image's fia version is not main: on or off. Tests of branch builds set off. Default: on."
     required: false
+  flow_auto_activation:
+    description: "Let an agent, the router, choose the flow of an issue with no line flow:<id>, when the project has several flows. Default: false."
+    required: false
+  flow_router_model:
+    description: "The model of the router, <provider>/<friendly>. The model option, when set, replaces it. Default: anthropic/reasoning."
+    required: false
   # <<< fia options
 runs:
   using: composite
@@ -87,6 +93,8 @@ runs:
         FIA_CONTEXT_LAKE_REPO: ${{ inputs.context_lake_repo }}
         FIA_CONTEXT_LAKE_REF: ${{ inputs.context_lake_ref }}
         FIA_IMAGE_CHECK: ${{ inputs.image_check }}
+        FIA_FLOW_AUTO_ACTIVATION: ${{ inputs.flow_auto_activation }}
+        FIA_FLOW_ROUTER_MODEL: ${{ inputs.flow_router_model }}
         # <<< fia options
       run: |
         args=()
