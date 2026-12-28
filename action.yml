@@ -31,10 +31,10 @@ inputs:
     description: "mr (or pr) opens an MR or PR for human review; squash-merge merges a shipped branch into the default branch. Another value warns and uses mr. Default: mr."
     required: false
   agent_bash_timeout_minutes:
-    description: "The longest Bash command an agent of a code or babysit stage may run, in minutes, from 1 to 240. Another value warns and uses 45. Default: 45."
+    description: "The longest Bash command an agent of a code or babysit stage may run, and the longest a gate may run, in minutes, from 1 to 240. Another value warns and uses 45. Default: 45."
     required: false
   setup:
-    description: "A shell script fia runs with sh -e from the repository root, once per job, before the first coder, reviewer or code-fixer call, to install the project's dependencies. Empty: the agents install them. Default: unset."
+    description: "A shell script fia runs with sh -e from the repository root, once per job, before the first coder, reviewer or code-fixer call, or before an agent stage that has or writes a gate, to install the project's dependencies. Empty: the agents install them. Default: unset."
     required: false
   commit_author_name:
     description: "The author name of the Factory's commits, set in the checkout. Default: the name of the forge identity that posts: the GitHub App bot, or the token's user."
